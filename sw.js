@@ -1,10 +1,10 @@
 /* Each installation serves only its verified shell, scoped to this app path. */
-const BUILD='easy-e3b061928ca8ff56';
+const BUILD='studio-68749d6fbd5d46f5';
 const SCOPE=self.registration.scope;
 const BASE=new URL(SCOPE);
 const PREFIX='property-admin-scoped-v2-'+encodeURIComponent(BASE.href)+'::';
 const CACHE=PREFIX+BUILD;
-const HASHES={"admin.css":"4a8fd9ae924c2895757ca36b838f2991bfab616a0bffac2004617a80ae8a5ade","admin.js":"b30f1d3a0b7338da0483f6f152cb3cbac7f57ef3dc79a045405c004f6873718c","customer-preview.html":"cadfe8fc6ae56178d13c23af3b9aa61ecd17f5775e66245c44bd8fdd2e2c6b68","icon-192.png":"bdab69ecd40f85782a15cd670bce10fb4d4ebb7f0f5976e5f1b1ec1732d67f4d","icon-512.png":"68f61041ec6dca2fc821cf6d7170262e67d8dfc1915131022e055799c81d54f3","index.html":"67a64134986706b81ce49d4d2601f32ae6743d8948d57f320859d0489040a617","manifest.json":"c93c14d9ca6975e6cce8bda802f9414b120c46a43f3306868aa2cc9089e86041"};
+const HASHES={"admin.css":"455d537d67bea77777b6729161cc32009adb785207c90ceee5bbbbb75b4a0da9","admin.js":"2c00ef1c3d52c752d68bf115a800bf323e5a9e65d8d27f67ba33f572642469f9","customer-preview.html":"36f437ab323f195deb93fa8d29a1f333630beb9cca4407671cf84dba138dc9d8","icon-192.png":"bdab69ecd40f85782a15cd670bce10fb4d4ebb7f0f5976e5f1b1ec1732d67f4d","icon-512.png":"68f61041ec6dca2fc821cf6d7170262e67d8dfc1915131022e055799c81d54f3","index.html":"67a64134986706b81ce49d4d2601f32ae6743d8948d57f320859d0489040a617","manifest.json":"c93c14d9ca6975e6cce8bda802f9414b120c46a43f3306868aa2cc9089e86041"};
 const INDEX=new URL('index.html',BASE).href;
 const ASSETS=new Map(Object.entries(HASHES).map(([name,hash])=>[new URL(name,BASE).href,hash]));
 const toHex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');

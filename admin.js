@@ -526,7 +526,7 @@ g.PropertySetup=Object.freeze({target,probe,describe,workerStatus,LIMIT});
 /* Local structural media contract. It is not antivirus, a PDF sandbox or a full video decoder. */
 (function(g){
  'use strict';
- const MiB=1024*1024,MAX_FILE=20*MiB,MAX_BATCH=30*MiB,MAX_WORKSPACE=96*MiB,MAX_PIXELS=25000000;
+ const MiB=1024*1024,MAX_FILE=20*MiB,MAX_BATCH=90*MiB,MAX_WORKSPACE=96*MiB,MAX_PIXELS=25000000;
  const extensions=Object.freeze({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf','video/mp4':'mp4','video/webm':'webm'});
  const byExt=Object.freeze({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',webm:'video/webm'});
  const invalid=why=>{throw Error('ملف تالف أو غير مدعوم: '+why)};
@@ -898,7 +898,7 @@ const unitCount=p=>arr(p.units).filter(PropertySchema.viableUnit).length;
 const input=(id,label,ph='',val='',type='text')=>'<div class="field"><label for="'+id+'">'+label+'</label><input class="control" id="'+id+'" '+(id==='repo-url'?'dir="ltr" autocapitalize="none"':'')+' type="'+type+'" value="'+e(val)+'" placeholder="'+e(ph)+'" autocomplete="off" spellcheck="false"></div>';
 const fig=(v,l)=>'<div><b>'+v+'</b><span>'+l+'</span></div>';
 const lead=(title,sub,tail='')=>'<div class="lead"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+tail+'</div>';
-const logo=()=>'<div class="wordmark"><span>'+ic('landmark')+'</span><div>مكتب العقارات<small>PROPERTY STUDIO · 2.1</small></div></div>';
+const logo=()=>'<div class="wordmark"><span>'+ic('landmark')+'</span><div>مكتب العقارات<small>PROPERTY STUDIO · 2.2</small></div></div>';
 const city=`<svg class="city" viewBox="0 0 320 170" aria-hidden="true"><g stroke="currentColor" stroke-width=".85" fill="none"><path d="M0 168h310M9 168V73l29-18 26 12v100M38 55v113M72 168V40l40-23 31 16v135m-31-151v151M85 34v-7l26-15 20 11v4M111 12V0M154 168V82l37-23 32 16v93M191 59v109M227 168v-39l43-21 25 14v46"/>${Array.from({length:14},(_,i)=>'<path transform="translate(0 '+(i*9)+')" d="M72 45l40-23 31 16"/>'+(i<10?'<path transform="translate(0 '+(i*9)+')" d="M9 79l29-18 26 12M154 88l37-23 32 16"/>':'')).join('')}<path d="M85 33v134M95 28v140M124 24v144M133 29v139M175 71v97M207 69v99M24 65v103M270 108v60"/></g></svg>`;
 function ribbon(t,sub){return '<div class="ribbon">'+city+'<div><h1>'+t+'</h1><p>'+sub+'</p></div></div>'}
 function render(preserve=false){
@@ -985,12 +985,12 @@ function infoForm(p){
 function unitsForm(p){
  const i=activeEditorUnit(p),u=p.units[i],q='p.units.'+i;
  let out='<div class="lead"><h2>الوحدات والأسعار</h2>'+A('add-unit','إضافة وحدة','plus','light compact')+'</div>'+
- '<div class="tabs">'+p.units.map((x,j)=>B('data-editor-unit="'+e(x.id)+'"',(j+1)+' · '+e(x.type||'وحدة')+(PropertySchema.visibleUnit(x)?'':' (مخفية)'),' ',i===j?'primary':'light')).join('')+'</div>';
+ '<div class="tabs">'+p.units.map((x,j)=>B('data-editor-unit="'+e(x.id)+'"',e(unitLabel(x,j))+(PropertySchema.visibleUnit(x)?'':' (مخفية)'),' ',i===j?'primary':'light')).join('')+'</div>';
  if(!u)return out;
  const number=(t,path,v)=>fld(t,path,v,'number');
  out+=card('الوحدة '+(i+1),'<div class="grid">'+fld('نوع الوحدة',q+'.type',u.type,'text','list="unit-types"')+'<datalist id="unit-types">'+typeList.map(x=>'<option value="'+x+'"></option>').join('')+'</datalist>'+number('المساحة · قدم²',q+'.area',u.area)+number('السعر · درهم',q+'.price',u.price)+number('رسوم الشراء · إن عُرفت',q+'.purchaseCosts',u.purchaseCosts)+sel('التوفّر',q+'.availability',u.availability,[['check','عند الاستفسار'],['available','متاح'],['sold','مباع']])+sel('ظهور الوحدة',q+'.visibility',u.visibility,[['visible','ظاهرة'],['hidden','مخفية'],['archived','مؤرشفة']])+'</div>'+
  '<details><summary>العائد الإيجاري التقديري</summary><div class="grid">'+number('الإيجار السنوي',q+'.rent',u.rent)+number('المصاريف السنوية',q+'.expenses',u.expenses)+number('خسارة الشغور السنوية',q+'.vacancyLoss',u.vacancyLoss)+sel('أساس التقدير',q+'.yieldMethod',u.yieldMethod,[['','اختر الأساس'],['market','السوق'],['developer','المطوّر'],['lease','عقد مرجعي']])+'</div>'+verifyFields(u,q,'yield','التقدير')+'</details><details><summary>مصادر هذه الوحدة · اختياري</summary>'+verifyFields(u,q,'price','السعر')+verifyFields(u,q,'fees','الرسوم')+verifyFields(u,q,'availability','التوفر')+'</details><div class="flex">'+B('data-cut-unit="'+i+'"','حذف الوحدة','trash-2','danger compact')+'</div>');
- out+='<div class="lead"><h2>خطط السداد</h2>'+B('data-add-plan="'+i+'"','إضافة خطة','plus','light compact')+'</div>';
+ out+=B('data-unit-layout="'+e(u.id)+'"','مخططات هذه الوحدة ('+p.assets.filter(a=>a.type==='layout'&&a.unitId===u.id).length+')','files','layoutJump')+'<div class="lead"><h2>خطط السداد</h2>'+B('data-add-plan="'+i+'"','إضافة خطة','plus','light compact')+'</div>';
  if(!u.plans.length)return out+'<p class="hint">يمكن عرض الوحدة بسعرها فقط أو إضافة أكثر من خطة سداد.</p>';
  const j=Math.max(0,u.plans.findIndex(x=>x.id===editorPlan)),l=u.plans[j],a=q+'.plans.'+j;editorPlan=l.id;
  const chips='<div class="tabs">'+u.plans.map((x,k)=>B('data-editor-plan="'+e(x.id)+'"',e(x.name||'خطة '+(k+1)),'',j===k?'primary':'light')).join('')+'</div>';
@@ -1009,15 +1009,15 @@ function stageForm(st,a,i,j,k){
  (['monthly','post'].includes(st.kind)?fld('عدد الدفعات',a+'.count',st.count,'number'):'')+(recurring?fld('رقم أول شهر · اختياري',a+'.firstMonth',st.firstMonth,'number'):st.kind!=='booking'?fld('أيام من الحجز · اختياري',a+'.dueDay',st.dueDay,'number'):'')+fld('التوقيت · اختياري',a+'.timing',st.timing)+'</div></div>'
 }
 function photos(p){
- return card('صور العقار','<label class="upload big" data-review-anchor="p.gallery">'+ic('image-plus')+'اختر صوراً من الهاتف<small>JPG · PNG · WebP</small><input id="gallery-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><p class="hint">الصورة الأولى هي الغلاف. الحد 20 MiB للصورة و30 MiB للملفات الجديدة في النشر الواحد.</p><details><summary>إضافة صورة برابط مباشر</summary>'+input('gallery-url','رابط عام','https://')+A('gallery-url','إضافة الصورة','plus')+'</details>'+
- '<div class="photoTiles">'+p.gallery.map((src,i)=>'<div class="picTile"><img alt="" referrerpolicy="no-referrer" src="'+e(imgURL(src))+'"><div class="flex">'+(i?B('data-gallery-cover="'+i+'"','كغلاف','star','light compact'):'<span class="tag">الغلاف</span>')+B('data-gallery-remove="'+i+'"','إزالة','x','danger compact')+'</div><div class="flex">'+(i?B('data-gallery-up="'+i+'"','تقديم','','light compact'):'')+(i+1<p.gallery.length?B('data-gallery-down="'+i+'"','تأخير','','light compact'):'')+'</div>'+(!variantRow(p,src)&&state.media[src]?B('data-photo-prepare="'+i+'"','نسخ خفيفة','image','light compact'):'')+photoVariantPreview(p,src)+'</div>').join('')+'</div>')+A('open-media','اختيار من مكتبة الوسائط','images')
+ return card('صور العقار','<label class="upload big" data-review-anchor="p.gallery">'+ic('image-plus')+'اختر صوراً من الهاتف<small>JPG · PNG · WebP</small><input id="gallery-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>'+galleryHint(p)+'<p class="hint">الصورة الأولى هي الغلاف. الحد 20 MiB للصورة و90 MiB للملفات الجديدة في النشر الواحد.</p><details><summary>إضافة صورة برابط مباشر</summary>'+input('gallery-url','رابط عام','https://')+A('gallery-url','إضافة الصورة','plus')+'</details>'+
+ '<div class="photoTiles">'+p.gallery.map((src,i)=>'<div class="picTile"><img loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" src="'+e(imgURL(src))+'"><div class="flex">'+(i?B('data-gallery-cover="'+i+'"','كغلاف','star','light compact'):'<span class="tag">الغلاف</span>')+B('data-gallery-remove="'+i+'"','إزالة','x','danger compact')+'</div><div class="flex">'+(i?B('data-gallery-up="'+i+'"','تقديم','','light compact'):'')+(i+1<p.gallery.length?B('data-gallery-down="'+i+'"','تأخير','','light compact'):'')+'</div>'+(!variantRow(p,src)&&state.media[src]?B('data-photo-prepare="'+i+'"','أحجام إضافية','image','light compact'):'')+photoVariantPreview(p,src)+'</div>').join('')+'</div>')+A('open-media','اختيار من مكتبة الوسائط','images')
 }
 function documents(p){
- return lead('ملفات المشروع','بروشور، مخطط، فيديو أو رابط خارجي.')+A('add-asset','إضافة مرفق','paperclip','primary wide')+
+ return layoutForm(p)+lead('ملفات المشروع','بروشور، مخطط، فيديو أو رابط خارجي.')+A('add-asset','إضافة مرفق','paperclip','primary wide')+
  '<p class="hint">حد الملف 20 MiB. استخدم رابط HTTPS عاماً للملفات الأكبر. لا ترفع وثائق شخصية.</p>'+p.assets.map((a,i)=>{
  const q='p.assets.'+i,measured=a.sizeOrigin==='measured';
- return card('مرفق '+(i+1),'<div class="grid">'+sel('نوع المرفق',q+'.type',a.type,[['pdf','بروشور PDF'],['layout','مخطط'],['video','فيديو'],['image','صورة'],['other','رابط آخر']])+sel('مرتبط بـ',q+'.unitId',a.unitId,[['','المشروع كاملاً'],...p.units.map((u,i)=>[u.id,(i+1)+' · '+u.type])])+'</div>'+
- '<label class="upload">'+ic('upload')+(measured?'استبدال الملف':'اختيار ملف')+'<input type="file" data-upload-asset="'+i+'" accept="application/pdf,image/png,image/webp,image/jpeg,video/mp4,video/webm"></label>'+
+ return card('مرفق '+(i+1),'<div class="grid">'+sel('نوع المرفق',q+'.type',a.type,[['pdf','بروشور PDF'],['layout','مخطط'],['video','فيديو'],['image','صورة'],['other','رابط آخر']])+sel('مرتبط بـ',q+'.unitId',a.unitId,[['','المشروع كاملاً'],...p.units.map((u,i)=>[u.id,unitLabel(u,i)])])+'</div>'+
+ (a.type==='layout'&&a.url&&a.mime?.startsWith('image/')&&mediaRef(a.url).kind==='internal'?'<img alt="معاينة المخطط" class="layoutShot" loading="lazy" src="'+e(imgURL(a.url))+'">':'')+'<label class="upload">'+ic('upload')+(measured?'استبدال الملف':'اختيار ملف')+'<input type="file" data-upload-asset="'+i+'" accept="application/pdf,image/png,image/webp,image/jpeg,video/mp4,video/webm"></label>'+
  (measured?'<p class="hint">'+e(a.mime)+' · '+(a.sizeBytes/1048576).toFixed(2)+' MiB</p>':'')+fld('العنوان الظاهر للعميل',q+'.title',a.title)+
  '<details '+(!a.url?'open':'')+'><summary>رابط الملف وبياناته</summary>'+fld('المسار أو رابط HTTPS',q+'.url',a.url,'text','dir="ltr"')+
  sel('اللغة',q+'.documentLanguage',a.documentLanguage,[['','غير محددة'],['ar','العربية'],['en','الإنجليزية'],['mixed','العربية والإنجليزية'],['other','أخرى']])+fld('إصدار الملف',q+'.documentVersion',a.documentVersion)+fld('تاريخ الملف · اختياري',q+'.documentDate',a.documentDate,'date')+fld('المصدر',q+'.documentSource',a.documentSource)+(!measured?fld('الحجم بالميغابايت',q+'.sizeMB',a.sizeBytes?a.sizeBytes/1e6:'','number'):'')+'</details>'+B('data-remove-asset="'+i+'"','حذف المرفق','trash-2','danger compact'))
@@ -1030,14 +1030,14 @@ const editorLink=(section,label,icon='',cls='light')=>B('data-editor-tab="'+sect
 function fastForm(p){
  const i=activeEditorUnit(p),u=p.units[i],q='p.units.'+i;
  const pic=p.gallery.length?imgURL(p.gallery[0]):'',pending=p.localStatus==='archived',empty=!p.units.length;
- const unitTabs=p.units.length>1?'<div class="tabs">'+p.units.map((x,j)=>B('data-editor-unit="'+e(x.id)+'"',(j+1)+' · '+e(x.type||'وحدة'),' ',i===j?'primary':'light')).join('')+'</div>':'';
+ const unitTabs=p.units.length>1?'<div class="tabs">'+p.units.map((x,j)=>B('data-editor-unit="'+e(x.id)+'"',e(unitLabel(x,j)),' ',i===j?'primary':'light')).join('')+'</div>':'';
  let notes=optionalNotes(p);
  const basic='<div class="grid fastgrid">'+fld('اسم المشروع','p.name',p.name,'text','placeholder="اسم العقار"')+sel('الإمارة','p.emirate',p.emirate,ems)+'</div>';
  const unit=u?unitTabs+'<div class="grid fastgrid">'+fld('نوع الوحدة',q+'.type',u.type,'text','list="fast-types"')+'<datalist id="fast-types">'+typeList.map(x=>'<option value="'+e(x)+'"></option>').join('')+'</datalist>'+fld('السعر بالدرهم',q+'.price',u.price,'number','placeholder="السعر الإجمالي"')+'</div>'+(!PropertySchema.visibleUnit(u)?'<p class="notice">هذه الوحدة مخفية. عدّل ظهورها في «الوحدات» أو اختر وحدة أخرى.</p>':'')+(arr(u.plans).some(l=>PropertySchema.visiblePlan(l)&&n(l.price)>0)?'<p class="hint">يوجد سعر خاص بإحدى الخطط. عدّله من الوحدات والسداد.</p>':''):A('add-unit','إضافة وحدة','plus');
  const cover='<label class="upload smallDrop" data-review-anchor="p.gallery">'+(pic?'<img referrerpolicy="no-referrer" src="'+e(pic)+'" alt="غلاف المشروع">':ic('image-plus'))+'<span><b>'+(p.gallery.length?'إضافة صور أخرى':'اختيار صورة الغلاف')+'</b><small>'+(p.gallery.length?(p.gallery.length===1?'صورة الغلاف':p.gallery.length+' صور · الأولى هي الغلاف'):'يمكن اختيار عدة صور معاً')+'</small></span><input id="gallery-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>';
  const extra='<details class="quickExtra"><summary>المنطقة والمطوّر والمساحة والوصف</summary><div class="grid">'+fld('المنطقة','p.area',p.area)+fld('المطوّر','p.developer',p.developer)+(u?fld('المساحة بالقدم المربعة',q+'.area',u.area,'number'):'')+sel('حالة البناء','p.status',p.status,[['offplan','على الخارطة'],['underway','قيد الإنشاء'],['ready','جاهز']])+'</div>'+txt('الوصف','p.description',p.description,3)+'</details>';
  return '<div class="editTitle">'+go('projects','عقاراتي','arrow-right','light compact')+'<h1 id="editor-heading" tabindex="-1">إدخال سريع</h1>'+A('preview','معاينة','eye','light compact')+'</div>'+
- '<div class="cols"><div>'+card('بيانات العقار',basic+unit+cover+extra,'تأكد من الإمارة ونوع الوحدة. لا تحتاج إلى تواريخ للنشر.')+'</div>'+
+ '<div class="cols"><div>'+card('بيانات العقار',basic+unit+cover+galleryHint(p)+extra,'تأكد من الإمارة ونوع الوحدة. لا تحتاج إلى تواريخ للنشر.')+'</div>'+
  '<div>'+card('تفاصيل إضافية','<div class="quickLinks">'+
  editorLink('basic','معلومات المشروع','building-2')+editorLink('units','الوحدات والسداد','layers')+editorLink('gallery','ترتيب الصور والغلاف','images')+editorLink('assets','المرفقات'+(p.assets.length?' ('+p.assets.length+')':''),'files')+editorLink('details','العروض','badge-percent')+editorLink('review','المراجعة','list-checks')+'</div>')+
  (notes.length?'<div class="notice">'+notes.map(e).join(' ')+'</div>':'')+
@@ -1143,7 +1143,7 @@ function release(){
  '<div class="facts">'+fig(output.projects.length,'بعد النشر')+fig(bl.files,'ملفات جديدة')+fig(bl.bytes>0&&bl.bytes<104858?'أقل من 0.1':(bl.bytes/1048576).toFixed(1),'MiB')+'</div>')+
  (errors.length?card('استكمل قبل النشر',errors.slice(0,12).map(x=>'<p class="problem">'+e(x)+'</p>').join('')):'')+'</div><div>'+
  (!linked()?card('اربط مستودع البيانات',go('connect','الانتقال للربط','link-2','primary wide')):changed?
- card('تأكيد النشر','<div id="credential-slot">'+keySlot()+'</div>'+(bl.exceeds?'<p class="problem">تجاوزت الدفعة الحد. خفف الملفات الجديدة إلى 30 MiB أو قلّص بيانات الكتالوج.</p>':'')+
+ card('تأكيد النشر','<div id="credential-slot">'+keySlot()+'</div>'+(bl.exceeds?'<p class="problem">تجاوزت الدفعة الحد. خفف الملفات الجديدة إلى 90 MiB أو قلّص بيانات الكتالوج.</p>':'')+
  (del?'<label class="check red"><input id="hide-approve" type="checkbox">أؤكد إزالة المشاريع المحددة من الموقع. لن تُمحى الملفات من GitHub.</label>':'')+A('publish','نشر التغييرات','cloud-upload','primary wide',errors.length||bl.exceeds||!!state.publishAttempt)+
  '<p class="hint">بالضغط على النشر تؤكد حقك في مشاركة هذه المعلومات والملفات على المستودع العام.</p>'+manualOption(errors.length||bl.exceeds||!!state.publishAttempt)):
  card('النسخة العامة',A('verify-raw','تحقق من الملف العام','refresh-cw')+go('connect','إعدادات الربط','link-2','light wide')))+'</div></div>'
@@ -1170,6 +1170,8 @@ function erase(pid){
  dirty();segment='all';search='';nav(live?'publish':'projects');toast(live?'راجع الحذف وأكّد النشر':'حُذفت المسودة')
 }
 function custom(d,p){
+ if(d.unitLayout&&p&&p.units.some(u=>u.id===d.unitLayout)){layoutFor={pid:p.id,uid:d.unitLayout};editorTab('assets');return true}
+ if(d.editorTab==='assets'&&p)layoutFor=null;
  if(d.deferPlan&&p){
  const [uid,lid]=d.deferPlan.split('|'),u=p.units.find(x=>x.id===uid),l=u?.plans.find(x=>x.id===lid);
  if(l&&confirm('ستبقى هذه الخطة على جهازك وتختفي من الموقع مع عروضها المرتبطة عند النشر. يمكنك إعادتها من «ظهور الخطة» بعد إكمالها. تأجيل؟')){
@@ -1224,7 +1226,7 @@ async function readTheme(file){
  }
  const a={};
  for(const k of ['siteName','siteSubtitle','siteIntro','siteHeadline','theme','highlight','useCatalogLogo'])if(['string','boolean'].includes(typeof c[k]))a[k]=c[k];
- if(c.profile?.name){a.profile={};for(const k of ['name','firm','role','bio','photo','cover','languages','areas'])if(typeof c.profile[k]==='string')a.profile[k]=c.profile[k]}
+ if(c.profile?.name){a.profile={};for(const k of ['name','firm','role','bio','photo','cover','languages','areas','businessCard'])if(typeof c.profile[k]==='string')a.profile[k]=c.profile[k]}
  state.theme=a;
  if(!await persist())throw Error('لم تُحفظ الهوية على الهاتف.');
  render(true);toast(linked()&&(c.owner!==state.profile.owner||c.repo!==state.profile.repo||c.branch!==state.profile.branch)?'انتبه، وجهة القالب تختلف عن المستودع المربوط.':screen==='connect'?'تمت قراءة الإعدادات. راجع الوجهة ثم أدخل المفتاح.':'تم تحديث هوية المعاينة')
@@ -1821,7 +1823,7 @@ function batchBudget(c){
 function batchBudgetHTML(c){const b=batchBudget(c),refs=[...collectRefs(c)],large=arr(c.projects).flatMap(p=>arr(p.assets).filter(a=>mediaRef(a.url).kind==='external'&&a.sizeBytes>PropertyMedia.MAX_FILE).map(a=>({p,a})));
  const rows=refs.slice(0,150).map(path=>{const staged=state.media[path]?.blob,known=state.remotePaths.includes(path);return '<li><code>'+e(path)+'</code><span>'+e(staged?(staged.size/PropertyMedia.MiB).toFixed(2)+' MiB · '+(known?'مسار معروف؛ فحص البصمة مطلوب':'ملف جديد'):known?'موجود بحسب آخر جرد':'غير مؤكد')+'</span></li>'}).join('');
  const largeRows=large.slice(0,100).map(({p,a})=>'<li><b>'+e(p.name+' · '+a.title)+'</b><span>'+e((a.sizeBytes/1000000).toLocaleString('en')+' MB · '+(PropertySchema.publicDocumentLink(a.url)?new URL(a.url).hostname:'رابط يحتاج تصحيحاً')+' · لا يدخل حجم الرفع')+'</span></li>').join('');
- return '<div class="card"><h2>فحص حجم دفعة النشر</h2><p>الملفات الجديدة حسب آخر جرد: '+b.files+' · '+(b.bytes/PropertyMedia.MiB).toFixed(2)+' / 30 MiB</p><p>كتالوج تقديري: '+(b.wire===null?'غير محسوب':b.wire.toLocaleString('en'))+' / 750,000 بايت</p><p>روابط مرفقات خارجية: '+b.external+' (لا تدخل حجم الرفع) · مراجع محلية/بعيدة غير مؤكدة: '+b.unknown+'</p>'+(b.exceeds?'<div class="notice bad">تجاوز تقدير الدفعة الحد؛ قلص الملفات أو انشر دفعات. سيتم فحص HEAD والملفات قبل الكتابة.</div>':'<p class="mini muted">التقدير من آخر جرد محلي فقط؛ الفحص النهائي للحجم والبصمات وHEAD عند تنفيذ النشر.</p>')+'<details><summary>جرد مراجع الملفات ('+refs.length+')</summary><ul class="manifest-list">'+rows+'</ul>'+(refs.length>150?'<p class="mini">عرض أول 150 مرجعاً؛ الجرد الكامل محسوب أعلاه.</p>':'')+'</details>'+(large.length?'<details><summary>المرفقات الكبيرة المرتبطة بروابط ('+large.length+')</summary><p class="sub">تحقق من المصدر العام والصلاحية وحقوق النشر من متصفح غير مسجل الدخول. لم يُحمّل التطبيق الملفات.</p><ul class="manifest-list">'+largeRows+'</ul>'+(large.length>100?'<p class="mini">عرض أول 100 مرفق.</p>':'')+'</details>':'')+'</div>'
+ return '<div class="card"><h2>فحص حجم دفعة النشر</h2><p>الملفات الجديدة حسب آخر جرد: '+b.files+' · '+(b.bytes/PropertyMedia.MiB).toFixed(2)+' / 90 MiB</p><p>كتالوج تقديري: '+(b.wire===null?'غير محسوب':b.wire.toLocaleString('en'))+' / 750,000 بايت</p><p>روابط مرفقات خارجية: '+b.external+' (لا تدخل حجم الرفع) · مراجع محلية/بعيدة غير مؤكدة: '+b.unknown+'</p>'+(b.exceeds?'<div class="notice bad">تجاوز تقدير الدفعة الحد؛ قلص الملفات أو انشر دفعات. سيتم فحص HEAD والملفات قبل الكتابة.</div>':'<p class="mini muted">التقدير من آخر جرد محلي فقط؛ الفحص النهائي للحجم والبصمات وHEAD عند تنفيذ النشر.</p>')+'<details><summary>جرد مراجع الملفات ('+refs.length+')</summary><ul class="manifest-list">'+rows+'</ul>'+(refs.length>150?'<p class="mini">عرض أول 150 مرجعاً؛ الجرد الكامل محسوب أعلاه.</p>':'')+'</details>'+(large.length?'<details><summary>المرفقات الكبيرة المرتبطة بروابط ('+large.length+')</summary><p class="sub">تحقق من المصدر العام والصلاحية وحقوق النشر من متصفح غير مسجل الدخول. لم يُحمّل التطبيق الملفات.</p><ul class="manifest-list">'+largeRows+'</ul>'+(large.length>100?'<p class="mini">عرض أول 100 مرفق.</p>':'')+'</details>':'')+'</div>'
 }
 function setProgress(s){progress=s;let p=$('#progress');if(p){p.classList.remove('accessError');p.hidden=!s;p.textContent=s}let t=$('#task-progress');if(t){t.classList.remove('accessError');t.hidden=!s||!busy||['connect','publish'].includes(screen);t.textContent=t.hidden?'':s}}
 function disable(b){busy=b;$$('button:not(.cross),input,select,textarea').forEach(x=>{if(b){if(x.dataset.wasDisabled===undefined)x.dataset.wasDisabled=x.disabled?'1':'0';x.disabled=true}else if(x.dataset.wasDisabled!==undefined){x.disabled=x.dataset.wasDisabled==='1';delete x.dataset.wasDisabled}})}
@@ -2060,7 +2062,7 @@ async function finishPublish(verifyPinned=false){
  const protect=privateRefs(candidate.catalog);for(const p of a.staged)if(!protect.has(p))delete candidate.media[p];
  candidate.dirty=pendingWork(candidate,published);
  if(!await persist(candidate))return false;
- Object.assign(state,candidate);syncSaveUI();return true;
+ Object.assign(state,candidate);recentUpload=null;syncSaveUI();return true;
 }
 async function reconcileRestoredAttempt(){
  requireConnection();destinationGate();const b=state.restoredBase,a=b?.attempt;
@@ -2118,7 +2120,7 @@ async function publish(){requireConnection();if(state.catalog.isDemo===true)thro
  if(!output.projects.length&&!confirm('سيصبح الكتالوج العام فارغاً. هل أنت متأكد؟'))return;publishing=true;try{
  setProgress('جارٍ فحص مستودع البيانات…');await repoAccess();
  const checked=await inspectStaged(output),refs=collectRefs(output),staged=[...checked.keys()];
- if(staged.filter(path=>!state.remotePaths.includes(path)).reduce((n,path)=>n+checked.get(path).size,0)>PropertyMedia.MAX_BATCH)throw Error('حجم الملفات الجديدة حسب الجرد يتجاوز 30 MiB؛ راجع الدفعة قبل النشر.');
+ if(staged.filter(path=>!state.remotePaths.includes(path)).reduce((n,path)=>n+checked.get(path).size,0)>PropertyMedia.MAX_BATCH)throw Error('حجم الملفات الجديدة حسب الجرد يتجاوز 90 MiB؛ راجع الدفعة قبل النشر.');
  Object.assign(output,PropertySchema.nextPublication(baseOf(),id('rev')));const content=JSON.stringify(output)+'\n';if(new TextEncoder().encode(content).length>750000)throw Error('حجم الكتالوج المنشور يتجاوز 750,000 بايت');
  if(!await persist())throw Error('يجب تأكيد الحفظ المحلي قبل النشر');
  let startHead=state.head,current=(await ref()).object.sha;if(current!==startHead)throw Error('تغير المستودع منذ آخر سحب. صدّر تعديلاتك، اسحب النسخة الجديدة، ثم أعد دمجها قبل النشر.');
@@ -2126,12 +2128,12 @@ async function publish(){requireConnection();if(state.catalog.isDemo===true)thro
  const nodes=new Map();for(const n of remoteTree.tree){if(!n||typeof n.path!=='string'||nodes.has(n.path))throw Error('جرد ملفات غير متسق');nodes.set(n.path,n)}if(output.schemaVersion===2&&nodes.has('catalog.json')||output.schemaVersion===1&&nodes.has('catalog-v2.json'))throw Error('ملفات إصدار آخر في الوجهة؛ لا تخلط V1 وV2');if(nodes.has(catalogPath())&&nodes.get(catalogPath()).type!=='blob')throw Error('مسار الكتالوج ليس ملفاً');const remote=new Map([...nodes].filter(([,n])=>n.type==='blob').map(([path,n])=>[path,n.sha]));
  for(const path of refs)if(!checked.has(path)&&!remote.has(path))throw Error('الملف غير موجود في HEAD الحالي: '+path);
  const uploads=[];for(const path of staged){const parts=path.split('/');if(nodes.has(path)&&!remote.has(path)||parts.slice(0,-1).some((_,i)=>nodes.has(parts.slice(0,i+1).join('/'))&&nodes.get(parts.slice(0,i+1).join('/')).type!=='tree'))throw Error('تعارض مسار ملف مع مجلد أو عنصر Git موجود: '+path);if(remote.has(path)){if(remote.get(path)!==checked.get(path).gitSha)throw Error('رفض استبدال ملف موجود بمحتوى مختلف أو غير موثّق: '+path)}else uploads.push(path)}
- if(uploads.reduce((n,path)=>n+checked.get(path).size,0)>PropertyMedia.MAX_BATCH)throw Error('حجم الملفات الجديدة يتجاوز 30 MiB في النشر الواحد؛ قلصها أو انشر دفعات.');
- let entries=[];for(let i=0;i<uploads.length;i++){let p=uploads[i];setProgress('رفع الملف '+(i+1)+' من '+uploads.length);let bytes=new Uint8Array(await state.media[p].blob.arrayBuffer());let b=await api(apiRoot()+'/git/blobs','POST',{encoding:'base64',content:base64(bytes)});if(b.sha!==checked.get(p).gitSha)throw Error('بصمة الملف التي أعادها GitHub غير مطابقة؛ لم يُحدّث الفرع');entries.push({path:p,mode:'100644',type:'blob',sha:b.sha})}
- entries.push({path:catalogPath(),mode:'100644',type:'blob',content});setProgress('حفظ تحديث العقارات…');let tree=await api(apiRoot()+'/git/trees','POST',{base_tree:commit.tree.sha,tree:entries});let next=await api(apiRoot()+'/git/commits','POST',{message:'Publish property catalog '+output.revision,tree:tree.sha,parents:[startHead]});if((await ref()).object.sha!==startHead)throw Error('حدث تعديل أثناء الرفع، لم تُحدّث النسخة العامة؛ اسحب البيانات وراجع التعارض.');let branch=state.profile.branch.split('/').map(encodeURIComponent).join('/');
+ if(uploads.reduce((n,path)=>n+checked.get(path).size,0)>PropertyMedia.MAX_BATCH)throw Error('حجم الملفات الجديدة يتجاوز 90 MiB في النشر الواحد؛ قلصها أو انشر دفعات.');
+ let entries=[];for(let i=0;i<uploads.length;i++){if(i)await new Promise(r=>setTimeout(r,1050));let p=uploads[i];setProgress('رفع الملف '+(i+1)+' من '+uploads.length);let bytes=new Uint8Array(await state.media[p].blob.arrayBuffer());let b=await api(apiRoot()+'/git/blobs','POST',{encoding:'base64',content:base64(bytes)});if(b.sha!==checked.get(p).gitSha)throw Error('بصمة الملف التي أعادها GitHub غير مطابقة؛ لم يُحدّث الفرع');entries.push({path:p,mode:'100644',type:'blob',sha:b.sha})}
+ if(uploads.length)await new Promise(r=>setTimeout(r,1050));entries.push({path:catalogPath(),mode:'100644',type:'blob',content});setProgress('حفظ تحديث العقارات…');let tree=await api(apiRoot()+'/git/trees','POST',{base_tree:commit.tree.sha,tree:entries});await new Promise(r=>setTimeout(r,1050));let next=await api(apiRoot()+'/git/commits','POST',{message:'Publish property catalog '+output.revision,tree:tree.sha,parents:[startHead]});if((await ref()).object.sha!==startHead)throw Error('حدث تعديل أثناء الرفع، لم تُحدّث النسخة العامة؛ اسحب البيانات وراجع التعارض.');let branch=state.profile.branch.split('/').map(encodeURIComponent).join('/');
 if(!SHA1.test(next.sha||''))throw Error('مرجع Git الجديد غير صالح');state.publishAttempt={operationId:id('op'),candidateWire:content,candidateHash:await PropertyMedia.hash(new TextEncoder().encode(content)),target:here(),sha:next.sha,base:startHead,revision:output.revision,publishedAt:output.publishedAt,staged,refs:[...refs],paths:[...new Set([...remote.keys(),...entries.map(x=>x.path)].filter(safePath))]};
 if(!await persist()){state.publishAttempt=null;syncSaveUI();throw Error('لم يُحفظ سجل النشر؛ لم يُحدّث الفرع.')}
-try{const result=await api(apiRoot()+'/git/refs/heads/'+branch,'PATCH',{sha:next.sha,force:false});if(result?.object?.sha!==next.sha)throw Error('لم يؤكد الرد تحديث المرجع')}catch(err){let check=([401,403,404,409,422,429,451].includes(err.status)?null:await ref().catch(()=>null));if(check?.object?.sha!==next.sha){
+await new Promise(r=>setTimeout(r,1050));try{const result=await api(apiRoot()+'/git/refs/heads/'+branch,'PATCH',{sha:next.sha,force:false});if(result?.object?.sha!==next.sha)throw Error('لم يؤكد الرد تحديث المرجع')}catch(err){let check=([401,403,404,409,422,429,451].includes(err.status)?null:await ref().catch(()=>null));if(check?.object?.sha!==next.sha){
  if([401,403,404,409,422,429,451].includes(err.status)){
   const candidate={...state,publishAttempt:null};
   if(await persist(candidate)){state.publishAttempt=null;syncSaveUI()}
@@ -2175,7 +2177,108 @@ async function applyPhotoVariants(q=photoPlan){
  const candidate={...state,media,catalog:{...state.catalog,projects:state.catalog.projects.map(x=>x.id===p.id?p:x)},dirty:true};
  if(!PropertySchema.checkCatalog(candidate.catalog,'workspace').ok)throw Error('بيانات النسخ غير صالحة');if(!await persist(candidate))throw Error('لم تعتمد النسخ؛ تعذر الحفظ المحلي');Object.assign(state,candidate);photoPlan=null;undoEdit=null;return true;
 }
-async function uploadGallery(files,p){let prepared=[];for(let f of files)prepared.push(await makeAsset(f,p.id,'image'));checkLocalSpace(prepared);for(let a of prepared){let path=commitAsset(a);if(!p.gallery.includes(path))p.gallery.push(path)}draftEdit(p);dirty();if(!await persist()){render(true);throw Error('أضيفت الصور في الذاكرة؛ لم يتأكد حفظها على الهاتف.')}render(true);toast('أُضيفت الصور وحُفظت على الهاتف')}
+let recentUpload=null,layoutFor=null;
+function unitLabel(u,i){return (i+1)+' · '+(u.type||'وحدة')+(n(u.area)>0?' · '+Number(u.area).toLocaleString('en-US')+' قدم²':'')}
+function humanBytes(bytes){
+ return bytes<1048576?Math.ceil(bytes/1024)+' KB':(bytes/1048576).toFixed(1)+' MB'
+}
+function uploadSummary(p,kind){
+ const r=recentUpload;
+ if(!r||r.pid!==p.id||r.kind!==kind)return '';
+ return '<div class="batchInfo" role="status">'+
+ (r.added?'<strong>'+(kind==='gallery'?'صور جديدة':'مخططات جديدة')+' · '+r.added+'</strong><span dir="ltr">'+humanBytes(r.after)+'</span><small>'+(r.after!==r.before?'قبل الضغط <bdi dir="ltr">'+humanBytes(r.before)+'</bdi> · ':'')+(r.after<r.before?'توفير '+Math.round((1-r.after/r.before)*100)+'٪ من الحجم. ':'')+'حُفظت على الجهاز، وستُرفع عند النشر.</small>':'')+
+ (r.same?'<small>تجاوزنا الملفات المكررة ('+r.same+').</small>':'')+
+ (r.errors.length?'<details open><summary>لم تُضف '+r.errors.length+' ملفات</summary>'+r.errors.slice(0,8).map(x=>'<small>'+e(x)+'</small>').join('')+'</details>':'')+'</div>'
+}
+function layoutTitle(a,p,uid){
+ const name=a.name.replace(/\.[^.]*$/,'').replace(/_/g,' ').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+ if(name.length>1&&name.length<64&&!/^(?:img|dsc|screenshot|whatsapp|photo|scan|document|pxl|cam|untitled|image)[ ._-]*[0-9 ]|^\d{4,}$|^[0-9a-f-]{20,}$/i.test(name))return name;
+ const used=new Set(p.assets.filter(x=>x.type==='layout'&&(x.unitId||'')===uid).map(x=>x.title));
+ let n=1;while(used.has('مخطط '+n))n++;return 'مخطط '+n
+}
+function layoutForm(p){
+ const value=layoutFor?.pid===p.id&&p.units.some(u=>u.id===layoutFor.uid)?layoutFor.uid:'';
+ return card('مخططات المساحات','<div class="field"><label for="layoutTarget">تخصيص المخططات</label><select class="control" id="layoutTarget">'+options([['','المشروع كاملاً'],...p.units.map((u,i)=>[u.id,unitLabel(u,i)])],value)+'</select></div>'+
+ '<label class="upload">'+ic('files')+' اختيار صور أو ملفات PDF<input type="file" id="layout-upload" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>'+
+ '<p class="hint">يمكن إرفاق أكثر من مخطط بالخيار نفسه. إذا اختلفت المساحة أو السعر، أضف وحدة أخرى واربط بها مخططها. نحافظ على جودة المخططات الأصلية. يمكنك تسمية كل مخطط في «العنوان الظاهر للعميل» أدناه.</p>'+uploadSummary(p,'layout'))
+}
+function galleryHint(p){return '<p class="hint compactNote">اختر عدة صور معاً. نضغط صور المعرض تلقائياً ونرفعها عند النشر. أضف المخططات بجودتها الأصلية من المرفقات.</p>'+uploadSummary(p,'gallery')}
+async function optimizePhoto(file,pid){
+ const meta=await PropertyMedia.inspect(file,{role:'image',decode:false});
+ await rejectDemoBlob(file,meta.sha256);
+ let image,url,canvas=document.createElement('canvas');
+ try{
+  if(typeof createImageBitmap==='function'){
+   try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
+  }
+  if(!image){url=URL.createObjectURL(file);image=new Image();image.src=url;await image.decode()}
+  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+  if(!w||!h||w*h>PropertyMedia.MAX_PIXELS)throw Error('أبعاد الصورة كبيرة. اختر نسخة أصغر من 25 ميغابكسل.');
+  const max=Math.max(w,h);
+  const draw=edge=>{
+   const f=Math.min(1,edge/max);
+   canvas.width=Math.max(1,Math.round(w*f));canvas.height=Math.max(1,Math.round(h*f));
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('تعذّر تجهيز الصورة على الجهاز.');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  };
+  const encode=(mime,q)=>new Promise((res,rej)=>canvas.toBlob(b=>b&&b.size?res(b):rej(Error('تعذّر ضغط الصورة')),mime,q));
+  draw(1920);
+  let result=await encode('image/webp',.86);
+  if(result.type!=='image/webp'&&meta.mime==='image/jpeg')result=await encode('image/jpeg',.87);
+  if(result.size>520*1024&&result.type!=='image/png'){
+   const next=await encode(result.type,.8);if(next.size<result.size)result=next;
+   if(result.size>660*1024&&max>1600){draw(1600);const smaller=await encode(result.type,.81);if(smaller.size<result.size)result=smaller}
+  }
+  const useSource=max<=1920&&file.size<=result.size;
+  const mime=useSource?meta.mime:result.type;
+  const ext=PropertyMedia.extensions[mime];
+  if(!ext)throw Error('جرّب صورة بصيغة JPG أو PNG أو WebP.');
+  const stem=(file.name||'photo').replace(/\.[^.]*$/,'').slice(0,211);
+  const output=new File([useSource?file:result],stem+'.'+ext,{type:mime});
+  return await makeAsset(output,pid,'image')
+ } finally {image?.close?.();if(url)URL.revokeObjectURL(url);canvas.width=canvas.height=1}
+}
+async function ingest(files,p,kind,uid=''){
+ photoGuard();
+ if(!p||!files.length)return;
+ if(uid&&!p.units.some(u=>u.id===uid))throw Error('اختر وحدة ضمن المشروع الحالي.');
+ const gallery=kind==='gallery',batch=[],paths=new Set(),r={pid:p.id,kind,added:0,before:0,after:0,same:0,errors:[]};
+ const existing=new Set(gallery?p.gallery:p.assets.filter(a=>a.type==='layout'&&(a.unitId||'')===uid).map(a=>a.url));
+ let extra=0;
+ const key=gallery?'gallery':'assets',cap=gallery?300:1000;
+ const place=$(gallery?'#gallery-upload':'#layout-upload')?.closest('label');
+ const note=document.createElement('p');note.setAttribute('role','status');note.className='batchInfo';place?.after(note);
+ try{
+  for(const [i,f] of files.entries()){
+   const msg=(gallery?'تجهيز الصور':'تجهيز المخططات')+' · '+(i+1)+' / '+files.length;
+   note.textContent=msg;setProgress(msg);
+   try{
+    if(p[key].length+batch.length>=cap)throw Error('تم بلوغ حد الملفات في المشروع.');
+    const asset=gallery?await optimizePhoto(f,p.id):await makeAsset(f,p.id,'layout');
+    if(existing.has(asset.path)){r.same++;continue}
+    const local=state.media[asset.path]||paths.has(asset.path)||state.remotePaths.includes(asset.path);
+    if(!local&&mediaBytes()+extra+asset.size>PropertyMedia.MAX_WORKSPACE)throw Error('مساحة المسودات ممتلئة. انشر الملفات الجاهزة أولاً.');
+    if(!local)extra+=asset.size;
+    existing.add(asset.path);paths.add(asset.path);
+    batch.push(asset);r.before+=f.size;r.after+=asset.size;r.added++;
+   }catch(err){
+    const why=String(err?.message||'');r.errors.push(f.name.slice(0,55)+' · '+(/[\u0600-\u06ff]/.test(why)?why.slice(0,125):'تعذرت قراءة الملف. راجع صيغته وحجمه.'))
+   }
+   await new Promise(ok=>setTimeout(ok,0));
+  }
+  photoGuard();
+  if(p!==activeProject())throw Error('تغيّر المشروع أثناء الاختيار. أعد فتحه.');
+  for(const a of batch){
+   const path=state.remotePaths.includes(a.path)?a.path:commitAsset(a);
+   if(gallery)p.gallery.push(path);
+   else p.assets.push({id:id('asset'),type:'layout',unitId:uid,title:layoutTitle(a,p,uid),url:path,mime:a.mime,sizeBytes:a.size,sizeOrigin:'measured',documentFormat:a.mime==='application/pdf'?'pdf':'image',documentDate:'',documentVersion:'',documentSource:''});
+  }
+  if(batch.length){draftEdit(p);dirty();if(!await persist()){recentUpload=null;render(true);throw Error('لم يتأكد الحفظ على الهاتف. نزّل نسخة احتياطية قبل الإغلاق.')}}
+  recentUpload=r;setProgress('');render(true);
+ }finally{note.remove()}
+}
+async function uploadGallery(files,p){return ingest(files,p,'gallery')}
+
 async function uploadAttachment(file,p,i){let entry=p.assets[i];if(!entry)return;if(file?.size>PropertyMedia.MAX_FILE)throw Error('الملف أكبر من 20 MiB؛ لم تتم قراءته أو رفعه. استخدم رابط HTTPS عاماً معتمداً وسجل الحجم بالـ MB.');let a=await makeAsset(file,p.id,entry.type);checkLocalSpace([a]);entry.url=commitAsset(a);entry.title=entry.title||a.name;entry.mime=a.mime;entry.documentDate='';entry.documentVersion='';entry.documentSource='';entry.sizeBytes=a.size;entry.sizeOrigin='measured';entry.documentFormat=a.mime==='application/pdf'?'pdf':a.mime.startsWith('image/')?'image':'video';draftEdit(p);dirty();if(!await persist()){render(true);throw Error('أضيف الملف في الذاكرة؛ لم يتأكد حفظه على الهاتف.')}render(true);toast('أُضيف الملف وحُفظ على الهاتف')}
 async function uploadSetting(file,k){let a=await makeAsset(file,'brand','image');checkLocalSpace([a]);state.catalog.settings[k]=commitAsset(a);dirty();if(!await persist()){render(true);throw Error('لم يتأكد حفظ الملف على الهاتف.')}render(true)}
 async function inspectStaged(c,media=state.media,base=rawBase(),all=false){
@@ -2489,7 +2592,7 @@ function previewModel(p){
  const images=[],seen=new Set();let total=0;
  // Only image references used by the displayed public projection; no PDFs, videos, unrelated media or vault.
  const add=key=>{if(typeof key!=='string'||seen.has(key))return;seen.add(key);const ref=mediaRef(key),b=ref.kind==='internal'?state.media[ref.path]?.blob:null;if(b&&/^image\/(jpeg|png|webp)$/.test(b.type)&&b.size>0&&b.size<=PropertyMedia.MAX_FILE&&total+b.size<=PropertyMedia.MAX_WORKSPACE){images.push({key,blob:b});total+=b.size}};
- add(catalog.settings.logo);add(catalog.settings.hero);for(const q of catalog.projects){for(const key of arr(q.gallery))add(key);for(const v of arr(q.galleryVariants)){add(v.small);add(v.medium)}}
+ add(catalog.settings.logo);add(catalog.settings.hero);for(const q of catalog.projects){for(const key of arr(q.gallery))add(key);for(const doc of arr(q.assets))if(doc.type==='layout'&&doc.mime?.startsWith('image/'))add(doc.url);for(const v of arr(q.galleryVariants)){add(v.small);add(v.medium)}}
  return {ok:true,catalog,images,base:rawBase(),issues:reviewIssues(raw)};
 }
 function closePreview(){const dialog=$('#dialog');if(dialog)dialog.hidden=true;if(previewFrame){previewFrame.remove?.();previewFrame=null;for(const el of $$('.layout,.mobile-nav'))el.inert=false;$('#dialog-body')?.classList?.remove('customer-dialog');$('#dialog-body')?.removeAttribute?.('aria-labelledby');}previewOpener?.focus?.();previewOpener=null}
@@ -2556,7 +2659,9 @@ function setVal(path,val){
 }
 function updateTotals(){let p=activeProject();if(!p)return;$$('[data-total]').forEach(el=>{let [i,j]=el.dataset.total.split('|').map(Number),u=p.units[i],l=u?.plans[j];if(l)el.textContent=planSummary(l,u)})}
 function handleInput(ev){if(startupBlocked)return;if(pendingMerge||swActivating)return;let t=ev.target;if(!busy&&deskInput(t))return;if(t.id==='media-search'){mediaSearch=t.value;mediaPage=0;const el=$('#media-list');if(el)el.innerHTML=mediaRowsHTML();return}if(t.id==='media-name'){mediaName=t.value;return}if(t.id==='media-source'){mediaSource=t.value;return}if(t.id==='project-search'){search=t.value;inventoryPage=0;refreshInventory();return}if(t.id==='bulk-search'){bulkSearch=t.value;bulkPage=0;const el=$('#bulk-list');if(el)el.innerHTML=bulkListHTML();return}if(t.dataset.bulkValue!==undefined&&!busy){if(bulkSelection.has(t.dataset.bulkValue)){bulkSelection.set(t.dataset.bulkValue,t.value);invalidateBulkPreview()}return}if(t.dataset.bind&&!busy){if(t.type!=='checkbox'&&(/(?:github_pat_|gh[pousr]_)[a-zA-Z0-9_]{10,}/.test(t.value)||(token.length>14&&t.value.includes(token)))){t.value='';toast('أدخل المفتاح في خانته المخصصة فقط');return}if(state.publishAttempt||state.restoredBase?.attempt){toast('تحقق من النشر السابق قبل تغيير البيانات أو الوجهة');render(true);return;}let val=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':+t.value):t.value;setVal(t.dataset.bind,val);if(t.dataset.bind.startsWith('profile.')){publicProbe=null;const panel=$('#public-probe-panel');if(panel)panel.innerHTML=publicProbeHTML()}updateTotals();syncVerification()}}
-function handleChange(ev){if(startupBlocked)return;if(pendingMerge||swActivating)return;let t=ev.target;if(busy)return;if(t.id==='readTheme'){if(t.files.length)run(()=>readTheme(t.files[0]));return}if((state.publishAttempt||state.restoredBase?.attempt)&&(t.id==='csv-file'||t.dataset.uploadAsset!==undefined||t.dataset.uploadSetting||t.id==='gallery-upload')){toast('تحقق من النشر السابق أولاً');return;}if(t.id==='metric-review-file'){if(t.files?.length)run(async()=>{await readMetricReport(t.files[0]);render(true);toast('استورد الملخص إلى ذاكرة اللوحة فقط')})}else if(t.dataset.manualMetric!==undefined){try{setManualMetric(t.dataset.manualMetric,t.value)}catch(err){toast(err.message);t.value=manualOutcomes[t.dataset.manualMetric]??''}}else if(t.id==='csv-file'){if(t.files?.length)run(()=>readCsv(t.files[0]))}else if(t.id==='media-filter'){mediaFilter=t.value;mediaPage=0;render(true)}else if(t.id==='media-project'){mediaProject=t.value;mediaUnit='';mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-use'){mediaUse=t.value;mediaUnit='';mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-unit'){mediaUnit=t.value;mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-ack'){mediaAck=t.checked}else if(t.id==='media-cover'){mediaCover=t.checked}else if(t.id==='media-name'||t.id==='media-source'){handleInput(ev)}else if(t.id==='status-filter'){statusFilter=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-emirate'){inventoryEmirate=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-review'){inventoryReview=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-sort'){inventorySort=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='bulk-mode'&&bulkKinds[t.value]){bulkMode=t.value;bulkPage=0;render(true)}else if(t.dataset.bulkSelect!==undefined){const row=bulkRows(state.catalog.projects,bulkMode).find(r=>r.key===t.dataset.bulkSelect);if(row){if(t.checked)bulkSelection.set(row.key,bulkDefault(row));else bulkSelection.delete(row.key);bulkPreview=null;render(true)}}else if(t.dataset.bulkValue!==undefined){handleInput(ev)}else if(t.id==='gallery-upload'){let p=activeProject();if(p&&t.files.length)run(()=>uploadGallery([...t.files],p))}else if(t.dataset.uploadAsset!==undefined){let p=activeProject();if(p&&t.files.length)run(()=>uploadAttachment(t.files[0],p,+t.dataset.uploadAsset))}else if(t.dataset.uploadSetting){if(t.files.length)run(()=>uploadSetting(t.files[0],t.dataset.uploadSetting))}else if(t.dataset.bind){handleInput(ev);if(/\.stages\.\d+\.kind$|\.offers\.\d+\.(scope|unitId|kind)$|\.visibility$|^p\.assets\.\d+\.url$/.test(t.dataset.bind))render(true);else if(showEditorIssues||screen==='settings')syncEditorIssues()}}
+function handleChange(ev){if(startupBlocked)return;if(pendingMerge||swActivating)return;let t=ev.target;if(busy)return;if(t.id==='layoutTarget'){const p=activeProject();if(p)layoutFor={pid:p.id,uid:t.value};return}
+ if(t.id==='layout-upload'){const p=activeProject(),uid=$('#layoutTarget')?.value||'',files=[...t.files];if(p&&files.length)run(()=>ingest(files,p,'layout',uid));return}
+ if(t.id==='readTheme'){if(t.files.length)run(()=>readTheme(t.files[0]));return}if((state.publishAttempt||state.restoredBase?.attempt)&&(t.id==='csv-file'||t.dataset.uploadAsset!==undefined||t.dataset.uploadSetting||t.id==='gallery-upload')){toast('تحقق من النشر السابق أولاً');return;}if(t.id==='metric-review-file'){if(t.files?.length)run(async()=>{await readMetricReport(t.files[0]);render(true);toast('استورد الملخص إلى ذاكرة اللوحة فقط')})}else if(t.dataset.manualMetric!==undefined){try{setManualMetric(t.dataset.manualMetric,t.value)}catch(err){toast(err.message);t.value=manualOutcomes[t.dataset.manualMetric]??''}}else if(t.id==='csv-file'){if(t.files?.length)run(()=>readCsv(t.files[0]))}else if(t.id==='media-filter'){mediaFilter=t.value;mediaPage=0;render(true)}else if(t.id==='media-project'){mediaProject=t.value;mediaUnit='';mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-use'){mediaUse=t.value;mediaUnit='';mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-unit'){mediaUnit=t.value;mediaAck=false;mediaSource='';render(true)}else if(t.id==='media-ack'){mediaAck=t.checked}else if(t.id==='media-cover'){mediaCover=t.checked}else if(t.id==='media-name'||t.id==='media-source'){handleInput(ev)}else if(t.id==='status-filter'){statusFilter=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-emirate'){inventoryEmirate=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-review'){inventoryReview=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='inventory-sort'){inventorySort=t.value;inventoryPage=0;refreshInventory()}else if(t.id==='bulk-mode'&&bulkKinds[t.value]){bulkMode=t.value;bulkPage=0;render(true)}else if(t.dataset.bulkSelect!==undefined){const row=bulkRows(state.catalog.projects,bulkMode).find(r=>r.key===t.dataset.bulkSelect);if(row){if(t.checked)bulkSelection.set(row.key,bulkDefault(row));else bulkSelection.delete(row.key);bulkPreview=null;render(true)}}else if(t.dataset.bulkValue!==undefined){handleInput(ev)}else if(t.id==='gallery-upload'){let p=activeProject();if(p&&t.files.length)run(()=>uploadGallery([...t.files],p))}else if(t.dataset.uploadAsset!==undefined){let p=activeProject();if(p&&t.files.length)run(()=>uploadAttachment(t.files[0],p,+t.dataset.uploadAsset))}else if(t.dataset.uploadSetting){if(t.files.length)run(()=>uploadSetting(t.files[0],t.dataset.uploadSetting))}else if(t.dataset.bind){handleInput(ev);if(/\.stages\.\d+\.kind$|\.offers\.\d+\.(scope|unitId|kind)$|\.visibility$|^p\.assets\.\d+\.url$/.test(t.dataset.bind))render(true);else if(showEditorIssues||screen==='settings')syncEditorIssues()}}
 function canUndo(p){return !!p&&undoEdit?.id===p.id&&undoEdit.scope===contextScope()&&PropertySync.equal(undoEdit.after,p)}
 function localMutation(fn){const p=activeProject(),before=p&&clone(p);fn();draftEdit(p);if(p&&before&&!PropertySync.equal(before,p))undoEdit={id:p.id,scope:contextScope(),before,after:clone(p)};dirty();render(true)}
 function undoLocal(){const p=activeProject();if(!canUndo(p)){toast('لا يوجد تعديل أخير قابل للتراجع؛ لن نستبدل العمل الأحدث.');return}

@@ -234,3 +234,8 @@ details{border-top:1px solid var(--line);margin-top:10px}
 .facts b {font-variant-numeric:tabular-nums}
 @media(max-width:365px){.quickLinks .btn{font-size:12px;padding:8px 6px}}
 .defer{padding:10px 12px;border-radius:12px;background:#f2f6f3;font-size:14px;color:#294a43;margin-bottom:12px}.defer button{white-space:normal;margin-top:8px}.review-issues small:empty{display:none}.review-issues li{font-size:14px;line-height:1.75}.review-issues li button{min-height:42px}
+
+.batchInfo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:13px;border-radius:14px;background:#eaf3ed;color:#153f35;margin:10px 0 16px;font-size:14px;overflow-wrap:anywhere}
+.batchInfo small,.batchInfo details{grid-column:1/-1;font-size:13px;display:block}.batchInfo span{font-size:13px;text-align:left;font-variant-numeric:tabular-nums}.batchInfo details{color:#774524;margin:0}
+.batchInfo small{line-height:1.75}.compactNote{font-size:13px}.layoutShot{display:block;max-height:195px;max-width:100%;margin:0 auto 10px;object-fit:contain}
+.layoutJump{margin:12px auto 16px;justify-content:center;white-space:normal;width:100%;background:#e8f1ec;color:#153f35}
